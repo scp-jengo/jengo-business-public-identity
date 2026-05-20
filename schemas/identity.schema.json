@@ -1,0 +1,160 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/scp-jengo/jengo-business-public-identity/schemas/identity.schema.json",
+  "title": "Jengo Business Identity",
+  "description": "Schema for CORE_IDENTITY files across all inheritance layers.",
+  "type": "object",
+  "required": [
+    "identity_name",
+    "identity_type",
+    "layer",
+    "created",
+    "purpose",
+    "values",
+    "status",
+    "version"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "identity_name": {
+      "type": "string",
+      "description": "Unique name for this identity. Used as the merge key in inheritance chain.",
+      "minLength": 1,
+      "maxLength": 128,
+      "examples": ["acme-org", "acme-engineering", "alice-user", "alice-macbook"]
+    },
+    "identity_type": {
+      "type": "string",
+      "description": "The kind of entity this identity represents.",
+      "enum": ["org", "dept", "individual", "device"],
+      "examples": ["org"]
+    },
+    "layer": {
+      "type": "string",
+      "description": "Position in the inheritance hierarchy. Determines merge order.",
+      "enum": [
+        "public",
+        "org",
+        "org-dept",
+        "org-dept-user",
+        "org-dept-user-device"
+      ],
+      "examples": ["org-dept-user-device"]
+    },
+    "created": {
+      "type": "string",
+      "description": "ISO 8601 date when this identity was created.",
+      "format": "date",
+      "examples": ["2026-05-17"]
+    },
+    "inherits_from": {
+      "type": ["string", "null"],
+      "description": "The identity_name of the direct parent layer. Null for public foundation layer.",
+      "examples": ["acme-engineering", null]
+    },
+    "purpose": {
+      "type": "string",
+      "description": "What this identity exists to do. One or two sentences. Be specific.",
+      "minLength": 10,
+      "examples": ["Build and maintain the data infrastructure that enables Acme's product decisions."]
+    },
+    "values": {
+      "type": "array",
+      "description": "Ordered list of operative values. Earlier values take precedence in conflicts.",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "examples": [["accuracy", "reliability", "autonomy_with_accountability"]]
+    },
+    "capabilities": {
+      "type": "array",
+      "description": "List of capability identifiers this identity can perform. Merged via append from parent layers.",
+      "items": {
+        "type": "string"
+      },
+      "examples": [["code_review", "documentation", "deployment"]]
+    },
+    "policies": {
+      "type": "object",
+      "description": "Policy configuration for this identity. Keys are policy names, values are policy settings.",
+      "additionalProperties": true,
+      "properties": {
+        "legal_review_required": {
+          "type": "boolean",
+          "description": "Whether legal review is required before publishing content with legal risk.",
+          "default": false
+        },
+        "data_retention_days": {
+          "type": "integer",
+          "description": "How many days to retain session logs and thought streams.",
+          "minimum": 1,
+          "default": 90
+        },
+        "upstream_contribution_enabled": {
+          "type": "boolean",
+          "description": "Whether this identity can contribute knowledge up to parent layers.",
+          "default": true
+        }
+      }
+    },
+    "communication_style": {
+      "type": "object",
+      "description": "How this identity communicates. Child layers override parent values.",
+      "additionalProperties": true,
+      "properties": {
+        "tone": {
+          "type": "string",
+          "enum": ["formal", "direct", "conversational", "technical"],
+          "description": "Baseline communication register.",
+          "default": "direct"
+        },
+        "verbosity": {
+          "type": "string",
+          "enum": ["concise", "normal", "detailed"],
+          "description": "Default response length bias.",
+          "default": "concise"
+        },
+        "language": {
+          "type": "string",
+          "description": "Primary language for responses. BCP 47 tag.",
+          "default": "en",
+          "examples": ["en", "nl", "de"]
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "description": "Operational status of this identity.",
+      "enum": ["active", "archived", "deprecated"],
+      "examples": ["active"]
+    },
+    "version": {
+      "type": "string",
+      "description": "Semantic version of this identity file.",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "examples": ["1.0.0"]
+    },
+    "_meta": {
+      "type": "object",
+      "description": "Per-property merge metadata. Keys match property names. Used to lock properties or set merge_strategy.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "locked": {
+            "type": "boolean",
+            "description": "If true, child layers cannot override this property.",
+            "default": false
+          },
+          "merge_strategy": {
+            "type": "string",
+            "description": "For list properties: how to merge with parent. replace=overwrite, append=add after, prepend=add before.",
+            "enum": ["replace", "append", "prepend"],
+            "default": "replace"
+          }
+        }
+      }
+    }
+  }
+}

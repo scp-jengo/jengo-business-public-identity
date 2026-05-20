@@ -1,0 +1,180 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/scp-jengo/jengo-business-public-identity/schemas/inheritance.schema.json",
+  "title": "Jengo Business Inheritance Chain",
+  "description": "Schema for inheritance-chain.yaml files that define which identity repos to load and in what order.",
+  "type": "object",
+  "required": [
+    "version",
+    "identity_name",
+    "layer",
+    "inheritance",
+    "load_sequence"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "string",
+      "description": "Schema version of this inheritance config file.",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "examples": ["1.0.0"]
+    },
+    "identity_name": {
+      "type": "string",
+      "description": "Must match identity_name in the corresponding CORE_IDENTITY file.",
+      "minLength": 1,
+      "examples": ["alice-macbook"]
+    },
+    "layer": {
+      "type": "string",
+      "description": "Must match layer in the corresponding CORE_IDENTITY file.",
+      "enum": [
+        "public",
+        "org",
+        "org-dept",
+        "org-dept-user",
+        "org-dept-user-device"
+      ]
+    },
+    "inheritance": {
+      "type": "array",
+      "description": "Ordered list of repos to load. Loaded in priority order — lower priority number loaded first and can be overridden by higher priority.",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "repo", "branch", "priority", "path"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Short identifier for this repo entry. Used in load_sequence references.",
+            "minLength": 1,
+            "examples": ["public-identity", "acme-org", "alice-user"]
+          },
+          "repo": {
+            "type": "string",
+            "description": "Git remote URL for this repo.",
+            "examples": ["https://github.com/scp-jengo/jengo-business-public-identity.git"]
+          },
+          "branch": {
+            "type": "string",
+            "description": "Branch to track.",
+            "default": "main",
+            "examples": ["main", "stable"]
+          },
+          "priority": {
+            "type": "integer",
+            "description": "Merge order. Lower number = loaded first = lower specificity = can be overridden. Public layer is 1, device layer is typically 99.",
+            "minimum": 1,
+            "maximum": 99,
+            "examples": [1, 10, 50, 99]
+          },
+          "path": {
+            "type": "string",
+            "description": "Local path where this repo will be cloned or is already available.",
+            "examples": ["./repos/public-identity", "."]
+          },
+          "pin": {
+            "type": "string",
+            "description": "Optional. Pin to a specific git tag or commit SHA instead of tracking the branch tip.",
+            "examples": ["v1.0.0", "abc1234"]
+          }
+        }
+      }
+    },
+    "load_sequence": {
+      "type": "array",
+      "description": "Explicit steps for the loader to execute. Steps are run in array order.",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["step", "action", "repos"],
+        "additionalProperties": false,
+        "properties": {
+          "step": {
+            "type": "integer",
+            "description": "Step number. Must be unique and increasing.",
+            "minimum": 1
+          },
+          "action": {
+            "type": "string",
+            "description": "What to do in this step.",
+            "enum": [
+              "clone_or_pull",
+              "load_local",
+              "merge_configurations",
+              "validate_constitutional_ai",
+              "validate_schema"
+            ]
+          },
+          "repos": {
+            "type": "array",
+            "description": "List of repo names (matching inheritance[].name) this step applies to. Empty array means all repos.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "strategy": {
+            "type": "string",
+            "description": "For merge_configurations step: which merge strategy to apply.",
+            "enum": ["cascade"],
+            "default": "cascade"
+          },
+          "required": {
+            "type": "boolean",
+            "description": "If true, failure of this step blocks startup. Default true for validate steps.",
+            "default": true
+          }
+        }
+      }
+    },
+    "sync": {
+      "type": "object",
+      "description": "Policy for pulling updates from parent repos.",
+      "additionalProperties": false,
+      "properties": {
+        "frequency": {
+          "type": "string",
+          "description": "How often to pull from parent repos.",
+          "enum": ["hourly", "daily", "weekly", "manual"],
+          "default": "daily"
+        },
+        "auto_pull": {
+          "type": "boolean",
+          "description": "Whether to automatically pull on the configured frequency without user action.",
+          "default": true
+        },
+        "check_on_startup": {
+          "type": "boolean",
+          "description": "Whether to check for updates from parent repos at each session startup.",
+          "default": true
+        }
+      }
+    },
+    "cache": {
+      "type": "object",
+      "description": "Local cache configuration for pulled repo content.",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether to cache pulled content locally.",
+          "default": true
+        },
+        "path": {
+          "type": "string",
+          "description": "Local directory for the cache.",
+          "default": "./.jengo-cache",
+          "examples": ["./.jengo-cache", "C:/jengo-cache"]
+        },
+        "ttl": {
+          "type": "integer",
+          "description": "Cache time-to-live in seconds. After TTL expires, content is re-pulled on next startup.",
+          "minimum": 60,
+          "default": 86400,
+          "examples": [3600, 86400, 604800]
+        }
+      }
+    }
+  }
+}
