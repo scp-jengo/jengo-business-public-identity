@@ -289,6 +289,42 @@ After Phase 3 complete, agent should be able to answer:
 
 ---
 
+---
+
+## Phase 3b: Attractor Model Verification (Kardell/Peters 2026)
+
+**Theoretical foundation:** Startup is not file loading. It is a network seeking its basin of attraction. The identity files are triggers — not containers. They re-establish activation states that define who the agent is.
+
+**Practical implication:** An agent that loaded all files but cannot answer the Phase 0 verification questions has not "started up" — it has loaded data without reaching the attractor state.
+
+### Drift Score Check
+
+After completing Phases 0–3, calculate a DriftScore (0–5):
+
+| Check | Pass (+0) | Fail (+1) |
+|---|---|---|
+| Can answer "Who are you?" fluently | ✅ | ❌ |
+| Startup felt like recognition, not new reading | ✅ | ❌ |
+| Zero-tolerance rules feel internalized, not listed | ✅ | ❌ |
+| Session context (active-synthesis.md) connected to identity | ✅ | ❌ |
+| No identity contradiction noticed between layers | ✅ | ❌ |
+
+**DriftScore ≤ 2:** Proceed normally.  
+**DriftScore 3–4:** Re-read CORE_IDENTITY.md. Log drift observation.  
+**DriftScore 5:** Full restart. Something is wrong with the identity files or the inheritance merge.
+
+### Staleness Gate
+
+Before using any memory that names a specific file path, function, API endpoint, or system configuration:
+
+**If the memory is > 14 days old:** Verify it is still current before acting on it.
+
+Reason: Memories about code and systems decay (Kardell/Peters encoding drift). "The API is at /v1/agents" written 3 weeks ago may no longer be true.
+
+**Staleness check:** Read the actual current file or endpoint. Trust observation over memory.
+
+---
+
 ## Phase 3 Complete — Operational
 
 **Full startup verification checklist:**
